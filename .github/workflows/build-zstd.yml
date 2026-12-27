@@ -18,8 +18,8 @@ jobs:
           CC="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang"
           OUT="$GITHUB_WORKSPACE/libzstd-jni_dh-1.6.0-1.so"
           $CC -shared -fPIC -O3 -s \
-            -DZSTD_LEGACY_SUPPORT=4 -DZSTD_MULTITHREAD -DZSTD_DISABLE_ASM \
-            -I. -Icommon -Icompress -Idecompress -Ilegacy -IdictBuilder \
+            -DZSTD_LEGACY_SUPPORT=0 -DZSTD_MULTITHREAD -DZSTD_DISABLE_ASM \
+            -I. -Icommon -Icompress -Idecompress -IdictBuilder \
             -Wl,-z,max-page-size=16384 \
             $(find . -name '*.c') -o "$OUT"
           nm -D "$OUT" | grep -c Java_dhcomgithubluben
