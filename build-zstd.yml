@@ -1,0 +1,30 @@
+name: build-dh-zstd
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone zstd-jni 1.6.0-1
+        run: git clone --depth 1 --branch v1.6.0-1 https://github.com/luben/zstd-jni.git
+
+      - name: Relocate to DH package and build
+        run: |
+          set -e
+          cd zstd-jni/src/main/native
+          grep -rlE 'com_github_luben|com/github/luben' . | xargs sed -i \
+            -e 's/Java_com_github_luben/Java_dhcomgithubluben/g' \
+            -e 's#com/github/luben#dhcomgithubluben#g'
+          CC="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang"
+          OUT="$GITHUB_WORKSPACE/libzstd-jni_dh-1.6.0-1.so"
+          $CC -shared -fPIC -O3 -s \
+            -DZSTD_LEGACY_SUPPORT=4 -DZSTD_MULTITHREAD -DZSTD_DISABLE_ASM \
+            -I. -Icommon -Icompress -Idecompress -Ilegacy -IdictBuilder \
+            -Wl,-z,max-page-size=16384 \
+            $(find . -name '*.c') -o "$OUT"
+          nm -D "$OUT" | grep -c Java_dhcomgithubluben
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dh-zstd-arm64
+          path: libzstd-jni_dh-1.6.0-1.so
